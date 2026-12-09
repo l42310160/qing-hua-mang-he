@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>给 LSY 的情话盲盒</title>
+    <link
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff0f3;
+        --bg-dot: #ffd9e1;
+        --ink: #3d1d2e;
+        --ink-soft: #8a5a6d;
+        --card: #ffffff;
+        --card-edge: #f6cdd8;
+        --cherry: #e63950;
+        --cherry-deep: #c22540;
+        --peach: #ffb59e;
+        --gold: #f4b942;
+        --mint: #2fae8f;
+        --plum: #6d2b4f;
+        --chip: #ffffff;
+        --shadow: 0 18px 40px rgba(194, 37, 64, 0.16);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #241019;
+          --bg-dot: #3a1c2b;
+          --ink: #ffe9ef;
+          --ink-soft: #d9a7b8;
+          --card: #331826;
+          --card-edge: #57304a;
+          --cherry: #ff5c74;
+          --cherry-deep: #e63950;
+          --peach: #ffb59e;
+          --gold: #f4b942;
+          --mint: #4cc9a8;
+          --plum: #ffb3c6;
+          --chip: #331826;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        min-height: 100dvh;
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px) 0 0 / 26px 26px,
+          var(--bg);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 20px 20px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* ---------- top row ---------- */
+      .topbar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--cherry-deep);
+        background: var(--chip);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 999px;
+        padding: 7px 14px;
+      }
+      @media (prefers-color-scheme: dark) { .badge { color: var(--cherry); } }
+      .badge svg { width: 14px; height: 14px; fill: var(--cherry); }
+      .sound-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        background: var(--chip);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 999px;
+        padding: 0 14px;
+        cursor: pointer;
+      }
+      .sound-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .sound-btn .waves { transition: opacity 0.2s; }
+      .sound-btn[aria-pressed="false"] .waves { opacity: 0.15; }
+
+      h1 {
+        font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+        font-weight: 900;
+        font-size: clamp(30px, 8.5vw, 42px);
+        line-height: 1.2;
+        text-align: center;
+        margin: 22px 0 8px;
+      }
+      h1 .name { color: var(--cherry); }
+      .subtitle {
+        margin: 0;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      /* ---------- mood chips ---------- */
+      .moods {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin: 22px 0 4px;
+      }
+      .mood {
+        min-height: 40px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        background: var(--chip);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 999px;
+        padding: 8px 16px;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+      }
+      .mood:active { transform: scale(0.96); }
+      .mood[aria-pressed="true"] {
+        background: var(--cherry);
+        border-color: var(--cherry);
+        color: #fff;
+        font-weight: 700;
+      }
+
+      /* ---------- stage / box ---------- */
+      .stage {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+      }
+      .box-btn {
+        position: relative;
+        background: none;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        min-height: 44px;
+        border-radius: 28px;
+      }
+      .box-btn:focus-visible, .mood:focus-visible, .sound-btn:focus-visible,
+      .draw-btn:focus-visible, .copy-btn:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .box-svg { width: min(210px, 56vw); height: auto; display: block; overflow: visible; }
+      .box-wrap { transform-origin: 50% 88%; }
+      .idle .box-wrap { animation: bob 2.6s ease-in-out infinite; }
+      @keyframes bob {
+        0%, 100% { transform: translateY(0) rotate(-1deg); }
+        50% { transform: translateY(-7px) rotate(1deg); }
+      }
+      .shaking .box-wrap { animation: shake 0.55s ease-in-out; }
+      @keyframes shake {
+        0%, 100% { transform: rotate(0) translateY(0); }
+        15% { transform: rotate(-5deg) translateY(-3px); }
+        30% { transform: rotate(5deg); }
+        45% { transform: rotate(-6deg) translateY(-5px); }
+        60% { transform: rotate(6deg); }
+        75% { transform: rotate(-3deg) translateY(-2px); }
+        90% { transform: rotate(2deg); }
+      }
+      .lid { transform-origin: 100px 62px; transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .open .lid { transform: translateY(-26px) rotate(-14deg); }
+      .box-glow { opacity: 0; transition: opacity 0.4s; }
+      .open .box-glow { opacity: 0.9; }
+      .hint {
+        margin: 2px 0 0;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        min-height: 20px;
+      }
+      .particle {
+        position: absolute;
+        pointer-events: none;
+        font-size: 18px;
+        line-height: 1;
+        z-index: 3;
+        will-change: transform, opacity;
+      }
+
+      /* ---------- card ---------- */
+      .card-slot { width: 100%; margin-top: 18px; perspective: 900px; }
+      .card {
+        position: relative;
+        background: var(--card);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 24px 24px 22px;
+        min-height: 168px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 6px;
+        background: repeating-linear-gradient(90deg, var(--cherry) 0 14px, var(--peach) 14px 28px, var(--gold) 28px 42px, var(--mint) 42px 56px);
+      }
+      .card.flip { animation: flipIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+      @keyframes flipIn {
+        0% { transform: rotateX(88deg) translateY(14px); opacity: 0; }
+        100% { transform: rotateX(0) translateY(0); opacity: 1; }
+      }
+      .card-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .tag {
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        border-radius: 999px;
+        padding: 4px 11px;
+        color: #fff;
+        background: var(--cherry);
+      }
+      .tag.task { background: var(--mint); }
+      .tag.hidden { background: var(--plum); color: #fff; }
+      @media (prefers-color-scheme: dark) { .tag.hidden { color: #331826; } }
+      .rarity { font-size: 12.5px; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; }
+      .rarity.normal { color: var(--ink-soft); font-weight: 500; }
+      .card-text {
+        font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+        font-weight: 600;
+        font-size: clamp(19px, 5.4vw, 23px);
+        line-height: 1.65;
+        margin: 0;
+        text-wrap: pretty;
+      }
+      .card-sign {
+        margin: 14px 0 0;
+        text-align: right;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .card.empty { align-items: center; text-align: center; border-style: dashed; box-shadow: none; }
+      .card.empty::before { display: none; }
+      .card.empty .card-text {
+        font-family: inherit;
+        font-weight: 400;
+        font-size: 15.5px;
+        color: var(--ink-soft);
+      }
+      .card.empty .qmark {
+        font-family: "Noto Serif SC", serif;
+        font-size: 40px;
+        font-weight: 900;
+        color: var(--card-edge);
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+
+      /* ---------- actions ---------- */
+      .actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        margin-top: 18px;
+      }
+      .draw-btn {
+        flex: 1.4;
+        min-height: 54px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--cherry);
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(230, 57, 80, 0.35);
+        transition: transform 0.12s, background 0.18s, opacity 0.18s;
+      }
+      .draw-btn:active { transform: scale(0.97); }
+      .draw-btn:disabled { opacity: 0.55; cursor: default; }
+      .copy-btn {
+        flex: 1;
+        min-height: 54px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink);
+        background: var(--chip);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 999px;
+        cursor: pointer;
+        transition: transform 0.12s, opacity 0.18s;
+      }
+      .copy-btn:active { transform: scale(0.97); }
+      .copy-btn:disabled { opacity: 0.45; cursor: default; }
+
+      /* ---------- stats ---------- */
+      .stats {
+        width: 100%;
+        margin-top: 26px;
+        background: var(--card);
+        border: 1.5px solid var(--card-edge);
+        border-radius: 18px;
+        padding: 16px 18px;
+      }
+      .stats-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .stats-row b { color: var(--ink); font-size: 15px; }
+      .meter {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--bg-dot);
+        margin: 10px 0 14px;
+        overflow: hidden;
+      }
+      .meter-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--peach), var(--cherry));
+        transition: width 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .collection {
+        display: flex;
+        gap: 8px;
+      }
+      .slot {
+        flex: 1;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        border: 1.5px dashed var(--card-edge);
+        border-radius: 12px;
+        padding: 8px 2px 7px;
+        transition: all 0.3s;
+      }
+      .slot .dot { display: block; font-size: 16px; line-height: 1.3; opacity: 0.25; filter: grayscale(1); }
+      .slot.got {
+        border-style: solid;
+        color: var(--ink);
+        font-weight: 700;
+        background: var(--bg);
+      }
+      .slot.got .dot { opacity: 1; filter: none; }
+      .note {
+        margin: 18px 0 0;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--ink-soft);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px);
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 14px;
+        font-weight: 500;
+        padding: 11px 20px;
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 10;
+        max-width: calc(100vw - 40px);
+        text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (max-width: 430px) {
+        .moods { flex-wrap: nowrap; gap: 6px; width: 100%; }
+        .mood { padding: 8px 10px; font-size: 13.5px; white-space: nowrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .idle .box-wrap, .shaking .box-wrap, .card.flip { animation: none; }
+        .lid, .meter-fill, .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="topbar">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+          LSY 专属盲盒
+        </span>
+        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="开关音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+            <path class="waves" d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/>
+          </svg>
+          音效
+        </button>
+      </div>
+
+      <h1>给 <span class="name">LSY</span> 的<br />情话盲盒</h1>
+      <p class="subtitle">今天的开心，抽一个算一个。<br />里面有情话、哄哄卡、搞笑卡，还有小任务。</p>
+
+      <div class="moods" role="group" aria-label="选择心情">
+        <button class="mood" type="button" data-mood="any" aria-pressed="true">随便抽</button>
+        <button class="mood" type="button" data-mood="sweet" aria-pressed="false">想听甜的</button>
+        <button class="mood" type="button" data-mood="comfort" aria-pressed="false">想被哄</button>
+        <button class="mood" type="button" data-mood="funny" aria-pressed="false">想笑一下</button>
+      </div>
+
+      <section class="stage idle" id="stage">
+        <button class="box-btn" id="boxBtn" type="button" aria-label="点开盲盒抽一张">
+          <svg class="box-svg" viewBox="0 0 200 190" aria-hidden="true">
+            <g class="box-wrap">
+              <ellipse cx="100" cy="176" rx="58" ry="9" fill="rgba(61,29,46,0.14)"/>
+              <circle class="box-glow" cx="100" cy="58" r="34" fill="#ffd166" opacity="0"/>
+              <!-- box body -->
+              <rect x="38" y="74" width="124" height="96" rx="14" fill="#e63950"/>
+              <rect x="38" y="74" width="124" height="96" rx="14" fill="url(#sheen)"/>
+              <defs>
+                <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+                  <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- ribbon -->
+              <rect x="90" y="74" width="20" height="96" fill="#f4b942"/>
+              <!-- face -->
+              <circle cx="72" cy="116" r="5" fill="#3d1d2e"/>
+              <circle cx="128" cy="116" r="5" fill="#3d1d2e"/>
+              <circle cx="73.6" cy="114.4" r="1.7" fill="#fff"/>
+              <circle cx="129.6" cy="114.4" r="1.7" fill="#fff"/>
+              <path d="M91 128q9 8 18 0" fill="none" stroke="#3d1d2e" stroke-width="3.4" stroke-linecap="round"/>
+              <ellipse cx="58" cy="128" rx="8" ry="5" fill="#ffb59e" opacity="0.85"/>
+              <ellipse cx="142" cy="128" rx="8" ry="5" fill="#ffb59e" opacity="0.85"/>
+              <!-- lid -->
+              <g class="lid">
+                <rect x="30" y="50" width="140" height="30" rx="11" fill="#c22540"/>
+                <rect x="90" y="50" width="20" height="30" fill="#f4b942"/>
+                <path d="M100 50c-16-20-38-14-34-2 3 9 20 8 34 2z" fill="#f4b942"/>
+                <path d="M100 50c16-20 38-14 34-2-3 9-20 8-34 2z" fill="#e8a51f"/>
+                <circle cx="100" cy="48" r="7" fill="#ffd166"/>
+              </g>
+              <!-- sparkles -->
+              <path d="M24 66l2.4 6 6 2.4-6 2.4L24 83l-2.4-6.2-6-2.4 6-2.4z" fill="#f4b942"/>
+              <path d="M176 92l1.9 4.8 4.8 1.9-4.8 1.9L176 105l-1.9-4.4-4.8-1.9 4.8-1.9z" fill="#2fae8f"/>
+              <path d="M168 34c-2.6-4.6-10-4-10 1.6 0 4.4 5.4 7.4 10 10.4 4.6-3 10-6 10-10.4 0-5.6-7.4-6.2-10-1.6z" fill="#ff8fab"/>
+            </g>
+          </svg>
+        </button>
+        <p class="hint" id="hint">点一下盒子，看看里面藏了什么</p>
+      </section>
+
+      <div class="card-slot">
+        <article class="card empty" id="card" aria-live="polite">
+          <div class="qmark" aria-hidden="true">?</div>
+          <p class="card-text">盲盒还没打开<br />你的第一张惊喜在等你</p>
+        </article>
+      </div>
+
+      <div class="actions">
+        <button class="draw-btn" id="drawBtn" type="button">抽一张</button>
+        <button class="copy-btn" id="copyBtn" type="button" disabled>复制这句</button>
+      </div>
+
+      <section class="stats" aria-label="抽盒进度">
+        <div class="stats-row">
+          <span>已抽 <b id="count">0</b> 次</span>
+          <span>心动值 <b id="loveVal">0%</b></span>
+        </div>
+        <div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div></div>
+        <div class="collection">
+          <div class="slot" id="slot-love"><span class="dot" style="color:var(--cherry)">♥</span>情话</div>
+          <div class="slot" id="slot-task"><span class="dot" style="color:var(--mint)">✿</span>小任务</div>
+          <div class="slot" id="slot-hidden"><span class="dot" style="color:var(--plum)">★</span>隐藏款</div>
+        </div>
+      </section>
+
+      <p class="note">连抽 10 次，必出隐藏款。</p>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      var CARDS = [
+        // 情话 · 甜
+        { type: "love", mood: "sweet", label: "情话", text: "LSY，我本来想把想你这件事说得含蓄一点，后来发现，含蓄不了一点。" },
+        { type: "love", mood: "sweet", label: "情话", text: "你不用做什么特别的事，你出现，本身就挺特别的。" },
+        { type: "love", mood: "sweet", label: "情话", text: "今天的风有点甜，我怀疑是它刚从你那边吹过来。" },
+        { type: "love", mood: "sweet", label: "情话", rare: true, text: "我对你的喜欢不吵不闹，就是每天都准时报到，一天都不缺席。" },
+        { type: "love", mood: "sweet", label: "情话", text: "好看的东西那么多，我的目光偏偏总往你那儿跑，拦都拦不住。" },
+        { type: "love", mood: "sweet", label: "情话", text: "我不是偏心，我只是把整颗心，都偏向了你。" },
+        { type: "love", mood: "sweet", label: "情话", text: "你是我平平无奇的一天里，最不平平无奇的部分。" },
+        { type: "love", mood: "sweet", label: "情话", rare: true, text: "如果每天只能选一件开心的事，我选和你说话。其他的，都排队。" },
+        // 哄哄卡
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "今天要是累了，就先把全世界放一边。你先休息，我负责想你。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "不用一直很厉害，偶尔当个需要抱抱的小朋友，也完全可以。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", rare: true, text: "事情慢慢来，你也慢慢来。我不催你，我陪你。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "如果今天不太顺利，那一定是好运在绕路，马上就到你这儿了。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "你已经做得很好了。剩下的交给明天，明天不行，就交给我。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "心情不好的时候不用硬撑，告诉我，我哄人的本事还没用完呢。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "你不是麻烦，你是我心甘情愿放在心上的事。" },
+        { type: "love", mood: "comfort", label: "哄哄卡", text: "先喝口水，深呼吸。今天再难，也没有你重要。" },
+        // 搞笑卡
+        { type: "love", mood: "funny", label: "搞笑卡", text: "我刚刚算了一卦，卦象说：LSY 今天会想我。准不准，你说了算。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "报告：我的心跳刚刚超速了，嫌疑人是你，证据确凿，不许抵赖。" },
+        { type: "love", mood: "funny", label: "搞笑卡", rare: true, text: "你再这么可爱，我就要申请把你列为重点保护对象了，保护人是我。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "我对你的爱就像手机电量：掉得慢，充得快，离了还真不行。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "别人是心动嘉宾，你是我的心动常驻嘉宾，还不许退赛。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "你是 Wi-Fi 吗？怎么我一靠近你，就自动连上了，还满格。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "我的字典里没有“随便”这两个字，只有“听 LSY 的”。" },
+        { type: "love", mood: "funny", label: "搞笑卡", text: "我本来想减肥的，可想你的分量一直减不下去，只好放弃了。" },
+        // 小任务
+        { type: "task", mood: "funny", label: "小任务", text: "现在给我发一个你最常用的表情包，我来猜猜你今天的心情。" },
+        { type: "task", mood: "any", label: "小任务", text: "闭上眼睛三秒，想一个你现在最想吃的东西，告诉我，我记下来。" },
+        { type: "task", mood: "funny", label: "小任务", text: "对着镜子笑一下。好了，今天的好看份额已经超标了。" },
+        { type: "task", mood: "any", label: "小任务", rare: true, text: "猜猜我现在在干嘛。猜对有奖，猜错也有奖，反正都有奖。" },
+        { type: "task", mood: "comfort", label: "小任务", text: "给今天打个分。低于 8 分的话，差的那几分，我来给你补上。" },
+        { type: "task", mood: "comfort", label: "小任务", text: "伸个懒腰，活动活动脖子。你的健康，我也要管一管的。" }
+      ];
+      var HIDDEN = {
+        type: "hidden", mood: "any", label: "隐藏款",
+        text: "抽了这么多次，你还是没抽到我最想说的那句。其实每一句，都是在说同一件事：LSY，我喜欢你，天天开心。"
+      };
+
+      var stage = document.getElementById("stage");
+      var boxBtn = document.getElementById("boxBtn");
+      var drawBtn = document.getElementById("drawBtn");
+      var copyBtn = document.getElementById("copyBtn");
+      var cardEl = document.getElementById("card");
+      var hint = document.getElementById("hint");
+      var countEl = document.getElementById("count");
+      var loveVal = document.getElementById("loveVal");
+      var meterFill = document.getElementById("meterFill");
+      var toast = document.getElementById("toast");
+      var soundBtn = document.getElementById("soundBtn");
+
+      var mood = "any";
+      var bag = [];
+      var lastText = "";
+      var draws = 0;
+      var love = 0;
+      var hiddenDrawn = false;
+      var busy = false;
+      var soundOn = true;
+      var current = null;
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function poolFor(m) {
+        if (m === "any") return CARDS.slice();
+        return CARDS.filter(function (c) { return c.mood === m || c.mood === "any"; });
+      }
+      function refill() {
+        bag = poolFor(mood);
+        for (var i = bag.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+        // avoid an immediate repeat across refills
+        if (bag.length > 1 && bag[bag.length - 1].text === lastText) {
+          var t2 = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = t2;
+        }
+      }
+      refill();
+
+      var toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2400);
+      }
+
+      /* ---- tiny synth pop ---- */
+      var audioCtx = null;
+      function playPop(rare) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var notes = rare ? [659.25, 783.99, 1046.5, 1318.5] : [659.25, 987.77];
+          notes.forEach(function (freq, i) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            var start = audioCtx.currentTime + i * 0.09;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        } catch (e) { /* sound is a bonus, never a blocker */ }
+      }
+
+      /* ---- heart burst ---- */
+      function burst(big) {
+        if (reduced) return;
+        var rect = boxBtn.getBoundingClientRect();
+        var stageRect = stage.getBoundingClientRect();
+        var cx = rect.left - stageRect.left + rect.width / 2;
+        var cy = rect.top - stageRect.top + rect.height * 0.32;
+        var glyphs = ["♥", "♥", "✦", "♥", "✿"];
+        var colors = ["#e63950", "#ff8fab", "#f4b942", "#2fae8f", "#ffb59e"];
+        var n = big ? 26 : 14;
+        for (var i = 0; i < n; i++) {
+          var p = document.createElement("span");
+          p.className = "particle";
+          p.textContent = glyphs[i % glyphs.length];
+          p.style.color = colors[i % colors.length];
+          p.style.left = cx + "px";
+          p.style.top = cy + "px";
+          p.style.fontSize = (13 + Math.random() * 15) + "px";
+          stage.appendChild(p);
+          var angle = Math.random() * Math.PI * 2;
+          var dist = 70 + Math.random() * (big ? 150 : 105);
+          var dx = Math.cos(angle) * dist;
+          var dy = Math.sin(angle) * dist - 55;
+          var anim = p.animate([
+            { transform: "translate(-50%,-50%) scale(0.4) rotate(0deg)", opacity: 1 },
+            { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(1.15) rotate(" + (Math.random() * 160 - 80) + "deg)", opacity: 0 }
+          ], { duration: 850 + Math.random() * 450, easing: "cubic-bezier(0.17,0.67,0.35,1)" });
+          (function (el, a) { a.onfinish = function () { el.remove(); }; })(p, anim);
+        }
+      }
+
+      function renderCard(c) {
+        var rarity = c.type === "hidden"
+          ? '<span class="rarity">★ 隐藏款</span>'
+          : c.rare
+            ? '<span class="rarity">★ 稀有</span>'
+            : '<span class="rarity normal">心动款</span>';
+        var tagClass = c.type === "love" ? "" : " " + c.type;
+        cardEl.className = "card";
+        cardEl.innerHTML =
+          '<div class="card-meta"><span class="tag' + tagClass + '">' + c.label + "</span>" + rarity + "</div>" +
+          '<p class="card-text"></p>' +
+          '<p class="card-sign">—— 小博</p>';
+        cardEl.querySelector(".card-text").textContent = c.text;
+        void cardEl.offsetWidth;
+        cardEl.classList.add("flip");
+      }
+
+      function draw() {
+        if (busy) return;
+        busy = true;
+        drawBtn.disabled = true;
+        stage.classList.remove("idle", "open");
+        hint.textContent = "摇一摇，看看这次是什么……";
+        if (!reduced) stage.classList.add("shaking");
+
+        var wait = reduced ? 60 : 580;
+        setTimeout(function () {
+          stage.classList.remove("shaking");
+          stage.classList.add("open");
+
+          draws += 1;
+          var c;
+          if (!hiddenDrawn && draws >= 10) {
+            c = HIDDEN;
+            hiddenDrawn = true;
+          } else {
+            if (bag.length === 0) refill();
+            c = bag.pop();
+          }
+          current = c;
+          lastText = c.text;
+
+          renderCard(c);
+          burst(c.type === "hidden" || !!c.rare);
+          playPop(c.type === "hidden" || !!c.rare);
+
+          countEl.textContent = draws;
+          love = Math.min(100, love + (c.type === "hidden" ? 30 : c.rare ? 16 : 9 + Math.floor(Math.random() * 6)));
+          loveVal.textContent = love >= 100 ? "爆表啦" : love + "%";
+          meterFill.style.width = love + "%";
+
+          var slot = document.getElementById("slot-" + c.type);
+          if (slot) slot.classList.add("got");
+
+          hint.textContent = c.type === "hidden"
+            ? "隐藏款被你抽到了！"
+            : "再点盒子，还能继续抽";
+          drawBtn.textContent = "再抽一个";
+          copyBtn.disabled = false;
+          drawBtn.disabled = false;
+          busy = false;
+
+          if (love >= 100 && draws > 1 && c.type !== "hidden") {
+            showToast("心动值爆表啦，今天的开心管够");
+          }
+        }, wait);
+      }
+
+      boxBtn.addEventListener("click", draw);
+      drawBtn.addEventListener("click", draw);
+
+      document.querySelectorAll(".mood").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".mood").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          mood = btn.getAttribute("data-mood");
+          refill();
+          var tips = {
+            any: "什么都有，抽到什么看缘分",
+            sweet: "甜的管够，小心蛀牙",
+            comfort: "来，抱抱先安排上",
+            funny: "笑出声了不许怪我"
+          };
+          hint.textContent = tips[mood] || "";
+        });
+      });
+
+      copyBtn.addEventListener("click", function () {
+        if (!current) return;
+        var text = current.text + " ——小博给 LSY 的情话盲盒";
+        function done() { showToast("复制好了"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else {
+          fallback();
+        }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { showToast("复制没成功，长按卡片上的字试试"); }
+          ta.remove();
+        }
+      });
+
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        if (soundOn) playPop(false);
+      });
+    </script>
+  </body>
+</html>
